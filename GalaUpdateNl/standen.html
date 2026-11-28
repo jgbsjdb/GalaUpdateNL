@@ -41,18 +41,88 @@
       padding: 20px;
       background: white;
       border-radius: 10px;
+      overflow-x: auto;
     }
 
-    select {
-      padding: 10px;
-      margin: 8px 8px 15px 0;
+    .knoppen {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+
+    .knoppen button {
+      flex: 1;
+      min-width: 180px;
+      padding: 13px;
+      border: 0;
+      border-radius: 8px;
+      background: #ddd;
+      color: #222;
       font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .knoppen button.actief {
+      background: #a00000;
+      color: white;
     }
 
     .melding {
       background: #f1f1f1;
-      padding: 18px;
+      padding: 15px;
       border-radius: 8px;
+      margin: 15px 0;
+    }
+
+    .tabel-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    th, td {
+      padding: 12px 9px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+    }
+
+    th {
+      background: #750000;
+      color: white;
+    }
+
+    td:nth-child(2) {
+      text-align: left;
+      font-weight: bold;
+    }
+
+    tr.galatasaray {
+      background: #fff0d6;
+      font-weight: bold;
+    }
+
+    .laatst {
+      color: #666;
+      font-size: 13px;
+      margin-top: 15px;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        margin: 15px;
+        padding: 12px;
+      }
+
+      nav a {
+        display: inline-block;
+        margin: 6px;
+      }
     }
   </style>
 </head>
@@ -74,26 +144,143 @@
 
   <main>
     <h2>Competitiestanden</h2>
+    <p>Bekijk de actuele ranglijst van jouw favoriete competitie.</p>
 
-    <label for="competitie">Competitie:</label><br>
-    <select id="competitie">
-      <option value="superlig">Turkse Süper Lig</option>
-      <option value="champions">Champions League</option>
-    </select>
+    <div class="knoppen">
+      <button id="superligKnop" class="actief"
+        onclick="laadStand('superlig')">
+        🇹🇷 Turkse Süper Lig
+      </button>
 
-    <br>
-
-    <label for="seizoen">Seizoen:</label><br>
-    <select id="seizoen">
-      <option value="2026">2026/2027</option>
-      <option value="2025">2025/2026</option>
-      <option value="2024">2024/2025</option>
-      <option value="2023">2023/2024</option>
-    </select>
-
-    <div class="melding">
-      <p>De standen worden hier automatisch geladen zodra we de voetbaldatabase hebben aangesloten.</p>
+      <button id="uclKnop"
+        onclick="laadStand('ucl')">
+        🏆 Champions League
+      </button>
     </div>
+
+    <h3 id="competitieTitel">🇹🇷 Turkse Süper Lig</h3>
+
+    <div id="melding" class="melding">
+      De standen worden geladen...
+    </div>
+
+    <div class="tabel-container">
+      <table id="standenTabel" hidden>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Club</th>
+            <th>Gespeeld</th>
+            <th>W</th>
+            <th>G</th>
+            <th>V</th>
+            <th>Doelsaldo</th>
+            <th>Punten</th>
+          </tr>
+        </thead>
+        <tbody id="standenBody"></tbody>
+      </table>
+    </div>
+
+    <p id="laatstBijgewerkt" class="laatst"></p>
   </main>
+
+  <script>
+    async function laadStand(competitie) {
+      const melding = document.getElementById("melding");
+      const tabel = document.getElementById("standenTabel");
+      const titel = document.getElementById("competitieTitel");
+      const body = document.getElementById("standenBody");
+      const laatst = document.getElementById("laatstBijgewerkt");
+
+      document.getElementById("superligKnop")
+        .classList.toggle("actief", competitie === "superlig");
+
+      document.getElementById("uclKnop")
+        .classList.toggle("actief", competitie === "ucl");
+
+      titel.textContent = competitie === "superlig"
+        ? "🇹🇷 Turkse Süper Lig 2026/27"
+        : "🏆 Champions League 2026/27";
+
+      melding.hidden = false;
+      melding.textContent = "Standen worden geladen...";
+      tabel.hidden = true;
+      laatst.textContent = "";
+      body.innerHTML = "";
+
+      try {
+        const response = await fetch(
+          `/.netlify/functions/stand?league=${competitie}`
+        );
+
+        if (!response.ok) {
+          throw new Error("De standen konden niet worden opgehaald.");
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error("Er zijn momenteel geen standen beschikbaar.");
+        }
+
+        data.sort((a, b) => a.league_rank - b.league_rank);
+
+        data.forEach(club => {
+          const rij = document.createElement("tr");
+
+          if (club.team.name.toLowerCase().includes("galatasaray")) {
+            rij.classList.add("galatasaray");
+          }
+
+          const waarden = [
+            club.league_rank,
+            club.team.name,
+            club.games_played,
+            club.wins,
+            club.draws,
+            club.losses,
+            club.goal_difference > 0
+              ? "+" + club.goal_difference
+              : club.goal_difference,
+            club.points
+          ];
+
+          waarden.forEach(waarde => {
+            const cel = document.createElement("td");
+            cel.textContent = waarde;
+            rij.appendChild(cel);
+          });
+
+          body.appendChild(rij);
+        });
+
+        melding.hidden = true;
+        tabel.hidden = false;
+
+        laatst.textContent =
+          "Seizoen: " + (data[0].season_label || "2026/27") +
+          " • Bijgewerkt: " +
+          new Date().toLocaleString("nl-NL");
+
+      } catch (error) {
+        melding.hidden = false;
+        melding.textContent =
+          "De standen konden niet worden geladen. Probeer het later opnieuw.";
+        console.error(error);
+      }
+    }
+
+    laadStand("superlig");
+
+    setInterval(() => {
+      const actieveCompetitie =
+        document.getElementById("uclKnop").classList.contains("actief")
+          ? "ucl"
+          : "superlig";
+
+      laadStand(actieveCompetitie);
+    }, 15 * 60 * 1000);
+  </script>
 </body>
 </html>
