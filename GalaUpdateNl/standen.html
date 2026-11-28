@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Standen | GalaUpdateNL</title>
+  <link rel="icon" type="image/png" href="favicon.png..png">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      color: #222;
+    }
+
+    header {
+      background: #a00000;
+      color: white;
+      text-align: center;
+      padding: 25px;
+    }
+
+    nav {
+      background: #750000;
+      padding: 15px;
+      text-align: center;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin: 10px;
+      font-weight: bold;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+    }
+
+    select {
+      padding: 10px;
+      margin: 8px 8px 15px 0;
+      font-size: 16px;
+    }
+
+    .melding {
+      background: #f1f1f1;
+      padding: 18px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>GalaUpdateNL</h1>
+    <p>Alles over Galatasaray</p>
+  </header>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="nieuws.html">Laatste nieuws</a>
+    <a href="transfers.html">Transfers</a>
+    <a href="wedstrijden.html">Wedstrijden</a>
+    <a href="standen.html">Standen</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+
+  <main>
+    <h2>Competitiestanden</h2>
+
+    <label for="competitie">Competitie:</label><br>
+    <select id="competitie">
+      <option value="superlig">Turkse Süper Lig</option>
+      <option value="champions">Champions League</option>
+    </select>
+
+    <br>
+
+    <label for="seizoen">Seizoen:</label><br>
+    <select id="seizoen">
+      <option value="2026">2026/2027</option>
+      <option value="2025">2025/2026</option>
+      <option value="2024">2024/2025</option>
+      <option value="2023">2023/2024</option>
+    </select>
+
+    <div class="melding">
+      <p>De standen worden hier automatisch geladen zodra we de voetbaldatabase hebben aangesloten.</p>
+    </div>
+  </main>
+</body>
+</html>
